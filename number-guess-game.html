@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Number Guess</title>
+  <!-- Tailwind -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="min-h-screen bg-black text-slate-900 flex items-center justify-center p-4">
+
+  <main class="w-full max-w-md bg-white rounded-xl shadow-lg p-10 text-center h-100">
+    <h1 class="text-3xl font-bold text-red-900">Number Guess</h1>
+    <p class="text-slate-600 mt-1">I am thinking of a number from 1 to 100. Can you find it?</p>
+
+    <p class="mt-6 text-lg">Guesses used: <span id="count" class="font-bold">0</span></p>
+
+    <!-- Input and button -->
+    <input id="guess" type="number" min="1" max="100"
+      class="w-full mt-4 p-3 text-xl text-center border-2 border-slate-300 rounded-lg focus:outline-none focus:border-blue-900"
+      placeholder="Enter a number" />
+    <button id="submit" class="w-full mt-3 py-3 rounded-lg bg-red-900 text-white font-bold hover:bg-red-800">
+      Guess
+    </button>
+
+    <!-- Feedback -->
+    <p id="message" class="mt-5 text-xl font-bold min-h-screen"></p>
+
+    <button id="restart" class="hidden mt-3 px-5 py-2 rounded-lg bg-teal-700 text-white font-bold hover:bg-teal-600">
+      Play again
+    </button>
+  </main>
+
+  <script>
+    // GAME STATE
+    let secret = 0;   // number 
+    let count = 0;    // guesses 
+
+    const guessInput = document.getElementById("guess");
+    const submitBtn = document.getElementById("submit");
+    const restartBtn = document.getElementById("restart");
+    const messageEl = document.getElementById("message");
+    const countEl = document.getElementById("count");
+
+
+    function newGame() {
+      // Math.random() gives 0 to 0.99..., times 100 gives 0 to 99.9..., floor + 1 gives 1 to 100
+      secret = Math.floor(Math.random() * 100) + 1;
+      count = 0;
+      countEl.textContent = 0;
+      messageEl.textContent = "";
+      guessInput.value = "";
+      guessInput.disabled = false;
+      submitBtn.disabled = false;
+      restartBtn.classList.add("hidden");
+      guessInput.focus();
+    }
+
+    // CHECK ONE GUESS
+    function checkGuess() {
+      const guess = Number(guessInput.value);   // text -> number
+
+      if (!guess || guess < 1 || guess > 100) {
+        messageEl.textContent = "Please enter a number from 1 to 100.";
+        messageEl.className = "mt-5 text-xl font-bold text-slate-600";
+        return;
+      }
+
+      count++;
+      countEl.textContent = count;
+
+      if (guess === secret) {
+        messageEl.textContent = "Correct! You found it in " + count + " guesses.";
+        messageEl.className = "mt-5 text-xl font-bold text-teal-700";
+        guessInput.disabled = true;             // stop more guesses
+        submitBtn.disabled = true;
+        restartBtn.classList.remove("hidden");  // show the Play again button
+      } else if (guess < secret) {
+        messageEl.textContent = "Too low. Try a higher number.";
+        messageEl.className = "mt-5 text-xl font-bold text-blue-800";
+      } else {
+        messageEl.textContent = "Too high. Try a lower number.";
+        messageEl.className = "mt-5 text-xl font-bold text-red-700";
+      }
+
+      guessInput.value = "";
+      guessInput.focus();
+    }
+
+    // CONNECT EVENTS
+    submitBtn.addEventListener("click", checkGuess);
+    restartBtn.addEventListener("click", newGame);
+
+
+    newGame(); 
+  </script>
+</body>
+
+</html>
